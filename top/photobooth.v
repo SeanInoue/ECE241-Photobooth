@@ -15,6 +15,7 @@ module photobooth #(
     input wire enable_blue_filter,
     input wire enable_green_filter,
     input wire enable_sharpen,
+    input wire enable_edge,
     input wire enable_blur,
 
     output wire [24:0] mem_address,
@@ -38,7 +39,7 @@ module photobooth #(
   localparam COLS = (RESOLUTION == "640x480") ? 640 : ((RESOLUTION == "320x240") ? 320 : 160);
   localparam ROWS = (RESOLUTION == "640x480") ? 480 : ((RESOLUTION == "320x240") ? 240 : 120);
 
-  wire [bits_per_pixel-1:0] uart_rgb, RGB_sharpened, RGB_inverted, RGB_grayscaled, RGB_filtered;
+  wire [bits_per_pixel-1:0] uart_rgb, RGB_edged, RGB_sharpened, RGB_inverted, RGB_grayscaled, RGB_filtered;
   wire [              17:0] RGB_blurred;
   wire [bits_per_pixel-1:0] sdram_rgb = mem_readdata;
   wire [nX-1:0] uart_x, display_x, vga_x;
@@ -144,12 +145,22 @@ module photobooth #(
       .RGB_blurred   (RGB_blurred)
   );
 
-  sharpener u_sharpener (
+  edger u_edger (
+      .enable_edge   (enable_edge),
       .enable_sharpen(enable_sharpen),
       .RGB_blurred   (RGB_blurred),
       .window_1_1    (window_1_1),
-      .RGB_sharpened (RGB_sharpened)
+      .RGB_edged     (RGB_edged)
   );
+
+
+  //   sharpener u_sharpener (
+  //       .enable_sharpen(enable_sharpen),
+  //       .RGB_blurred   (RGB_blurred),
+  //       .window_1_1    (window_1_1),
+  //       .RGB_sharpened (RGB_sharpened)
+  //   );
+  assign RGB_sharpened = RGB_edged;
 
   inverter #(
       .bits_per_pixel(bits_per_pixel)

@@ -71,6 +71,7 @@ module photobooth_top #(
       .enable_red_filter  (SW[4]),
       .enable_sharpen     (SW[5]),
       .enable_blur        (SW[6]),
+      .enable_edge        (SW[7]),
       .mem_address        (mem_address),
       .mem_writedata      (mem_writedata),
       .mem_write          (mem_write),

@@ -10,6 +10,7 @@ module blurrer #(
 ) (
     input wire enable_sharpen,
     input wire enable_blur,
+    input wire enable_edge,
     input wire [bits_per_pixel-1:0] window_0_0,
     input wire [bits_per_pixel-1:0] window_0_1,
     input wire [bits_per_pixel-1:0] window_0_2,
@@ -27,19 +28,19 @@ module blurrer #(
   reg [bpc_sum*3-1:0] sum;  // 6*3=18
 
   always @(*) begin
-    if (enable_blur || enable_sharpen) begin
+    if (enable_blur || enable_sharpen || enable_edge) begin
       for (i = 0; i < 3; i = i + 1) begin  //todo: add corners properly
         sum[bpc_sum*i +: bpc_sum] = window_0_1[bpc*i +: bpc] + window_1_0[bpc*i +: bpc] + window_1_1[bpc*i +: bpc] + window_1_2[bpc*i +: bpc] + window_2_1[bpc*i +: bpc];
       end
     end else begin
       for (i = 0; i < 3; i = i + 1) begin
-        sum[bpc_sum*i+:bpc_sum] = window_1_1[bpc*i +: bpc];
+        sum[bpc_sum*i+:bpc_sum] = window_1_1[bpc*i+:bpc];
       end
     end
   end
 
   always @(*) begin
-    if (enable_blur && !enable_sharpen) begin
+    if (enable_blur && !enable_sharpen && !enable_edge) begin
       for (i = 0; i < 3; i = i + 1) begin
         RGB_blurred[bpc_sum*i+:bpc_sum] = (sum[bpc_sum*i+:bpc_sum] + 2) / 5;
       end

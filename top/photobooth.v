@@ -39,7 +39,7 @@ module photobooth #(
   localparam COLS = (RESOLUTION == "640x480") ? 640 : ((RESOLUTION == "320x240") ? 320 : 160);
   localparam ROWS = (RESOLUTION == "640x480") ? 480 : ((RESOLUTION == "320x240") ? 240 : 120);
 
-  wire [bits_per_pixel-1:0] uart_rgb, RGB_sharpened, RGB_inverted, RGB_grayscaled, RGB_filtered;
+  wire [bits_per_pixel-1:0] uart_rgb, RGB_sharpened, RGB_inverted, RGB_grayscaled, RGB_filtered, RGB_grayscaled_buffer;
   wire [              17:0] RGB_blurred;
   wire [              20:0] RGB_edged;
   wire [bits_per_pixel-1:0] sdram_rgb = mem_readdata;
@@ -102,6 +102,12 @@ module photobooth #(
       .display_write(display_write)
   );
 
+  grayscaler u_grayscaler_buffer (
+      .enable_grayscale(enable_grayscale),
+      .RGB             (sdram_rgb),
+      .RGB_grayscaled  (RGB_grayscaled_buffer)
+  );
+
   line_buffer #(
       .RESOLUTION(RESOLUTION),
       .bits_per_pixel(bits_per_pixel),
@@ -112,7 +118,7 @@ module photobooth #(
   ) u_line_buffer (
       .clock         (clock),
       .resetn        (resetn),
-      .sdram_rgb     (sdram_rgb),
+      .sdram_rgb     (RGB_grayscaled_buffer),
       .display_x     (display_x),
       .display_y     (display_y),
       .display_write (display_write),

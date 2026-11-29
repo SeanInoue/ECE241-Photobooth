@@ -12,7 +12,7 @@ module edger #(
     input wire [bpc_sum*3-1:0] RGB_blurred,
     input wire [bits_per_pixel-1:0] window_1_1,
 
-    output reg [bits_per_pixel-1:0] RGB_edged
+    output reg [(bpc_sum+1)*3-1:0] RGB_edged
 );
 
   integer i;
@@ -27,19 +27,11 @@ module edger #(
       sum[(bpc_sum+1)*i+:(bpc_sum+1)] = multiple[(bpc_sum+1)*i+:(bpc_sum+1)] + negative_blur[(bpc_sum+1)*i+:(bpc_sum+1)];
     end
 
-    if (enable_edge||enable_sharpen) begin
-      for (i = 0; i < 3; i = i + 1) begin
-        if (sum[(bpc_sum+1)*(i+1)-1]) begin  //if negative
-          RGB_edged[bpc*i+:bpc] = 0;
-        end else if (sum[(bpc_sum+1)*i+:(bpc_sum+1)-1] > 3'b111) begin  //if greater than max
-          RGB_edged[bpc*i+:bpc] = 3'b111;
-        end else begin
-          RGB_edged[bpc*i+:bpc] = sum[(bpc_sum+1)*i+:(bpc_sum+1)];
-        end
-      end
+    if (enable_edge || enable_sharpen) begin
+      RGB_edged = sum;
     end else begin
       for (i = 0; i < 3; i = i + 1) begin
-        RGB_edged[bpc*i+:bpc] = RGB_blurred[bpc_sum*i+:bpc_sum];
+        RGB_edged[(bpc_sum+1)*i+:(bpc_sum+1)] = {1'b0, RGB_blurred[bpc_sum*i+:bpc_sum]};
       end
     end
   end

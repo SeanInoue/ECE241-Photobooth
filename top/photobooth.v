@@ -133,6 +133,7 @@ module photobooth #(
   blurrer u_blurrer (
       .enable_sharpen(enable_sharpen),
       .enable_blur   (enable_blur),
+      .enable_edge   (enable_edge),
       .window_0_0    (window_0_0),
       .window_0_1    (window_0_1),
       .window_0_2    (window_0_2),
@@ -153,14 +154,12 @@ module photobooth #(
       .RGB_edged     (RGB_edged)
   );
 
-
-  //   sharpener u_sharpener (
-  //       .enable_sharpen(enable_sharpen),
-  //       .RGB_blurred   (RGB_blurred),
-  //       .window_1_1    (window_1_1),
-  //       .RGB_sharpened (RGB_sharpened)
-  //   );
-  assign RGB_sharpened = RGB_edged;
+  sharpener u_sharpener (
+      .enable_sharpen(enable_sharpen),
+      .RGB_edged   (RGB_edged),
+      .window_1_1    (window_1_1),
+      .RGB_sharpened (RGB_sharpened)
+  );
 
   inverter #(
       .bits_per_pixel(bits_per_pixel)

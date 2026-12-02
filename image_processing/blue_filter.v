@@ -22,7 +22,7 @@ module blue_filter #(
 
   always @(*) begin
     if (enable_blue_only_filter) begin
-      if (RGB[bits_per_channel*0+:bits_per_channel]>RGB[bits_per_channel*1+:bits_per_channel]
+      if (RGB[bits_per_channel*0+:bits_per_channel]>=RGB[bits_per_channel*1+:bits_per_channel]
     && RGB[bits_per_channel*0+:bits_per_channel]>RGB[bits_per_channel*2+:bits_per_channel]
     && RGB[bits_per_channel*1+:bits_per_channel]+2 >= RGB[bits_per_channel*2+:bits_per_channel]
     ) begin

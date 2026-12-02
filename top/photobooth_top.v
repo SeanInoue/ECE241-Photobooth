@@ -72,6 +72,8 @@ module photobooth_top #(
       .enable_sharpen     (SW[5]),
       .enable_blur        (SW[6]),
       .enable_edge        (SW[7]),
+      .enable_blue_only_filter        (SW[8]),
+      .vga_toggle(SW[9]),
       .mem_address        (mem_address),
       .mem_writedata      (mem_writedata),
       .mem_write          (mem_write),

@@ -30,6 +30,8 @@ module blue_filter #(
       end else begin
         RGB_blue_filtered = RGB_grayscaled;
       end
+    end else begin
+      RGB_blue_filtered = RGB;
     end
   end
 endmodule

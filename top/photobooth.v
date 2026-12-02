@@ -102,12 +102,6 @@ module photobooth #(
       .display_write(display_write)
   );
 
-  grayscaler u_grayscaler_buffer (
-      .enable_grayscale(enable_grayscale),
-      .RGB             (sdram_rgb),
-      .RGB_grayscaled  (RGB_grayscaled_buffer)
-  );
-
   line_buffer #(
       .RESOLUTION(RESOLUTION),
       .bits_per_pixel(bits_per_pixel),
@@ -118,7 +112,7 @@ module photobooth #(
   ) u_line_buffer (
       .clock         (clock),
       .resetn        (resetn),
-      .sdram_rgb     (RGB_grayscaled_buffer),
+      .sdram_rgb     (sdram_rgb),
       .display_x     (display_x),
       .display_y     (display_y),
       .display_write (display_write),
@@ -184,15 +178,24 @@ module photobooth #(
       .RGB_grayscaled  (RGB_grayscaled)
   );
 
-  rgb_filter #(
-      .bits_per_pixel(bits_per_pixel)
-  ) u_rgb_filter (
-      .enable_red_filter  (frame_effects[4]),
-      .enable_blue_filter (frame_effects[2]),
-      .enable_green_filter(frame_effects[3]),
+  //   rgb_filter #(
+  //       .bits_per_pixel(bits_per_pixel)
+  //   ) u_rgb_filter (
+  //       .enable_red_filter  (frame_effects[4]),
+  //       .enable_blue_filter (frame_effects[2]),
+  //       .enable_green_filter(frame_effects[3]),
+  //       .RGB                (RGB_grayscaled),
+  //       .RGB_filtered       (RGB_filtered)
+  //   );
+
+  blue_filter u_blue_filter (
+      .enable_red_filter  (enable_red_filter),
+      .enable_green_filter(enable_green_filter),
+      .enable_blue_filter (enable_blue_filter),
       .RGB                (RGB_grayscaled),
       .RGB_filtered       (RGB_filtered)
   );
+
 
   // vga
   vga_adapter u_vga_adapter (

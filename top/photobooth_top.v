@@ -24,7 +24,11 @@ module photobooth_top #(
     output wire        DRAM_LDQM,
     output wire        DRAM_RAS_N,
     output wire        DRAM_UDQM,
-    output wire        DRAM_WE_N
+    output wire        DRAM_WE_N, 
+
+    // keyboard
+    inout  wire        PS2_CLK, 
+    inout  wire        PS2_DAT
 );
 
   assign DRAM_CLK = CLOCK_50;
@@ -57,6 +61,63 @@ module photobooth_top #(
       .sdram_we_n       (DRAM_WE_N)
   );
 
+  wire [7:0] scan_code; 
+  wire scan_valid; 
+
+  PS2_Controller #(.INITIALIZE_MOUSE(0)) u_ps2 (
+    .CLOCK_50(CLOCK_50), 
+    .reset(~KEY[0]), 
+    .the_command(8'h00),
+    .send_command(1'b0), 
+    .PS2_CLK(PS2_CLK), 
+    .PS2_DAT(PS2_DAT), 
+    .command_was_sent(), 
+    .error_communication_timed_out(), 
+    .received_data(scan_code),
+    .received_data_en(scan_valid)
+  ); 
+
+  reg [8:0] keyboard_sw; 
+  reg [8:0] keys_held; 
+  reg release_pending; 
+  reg [8:0] key_mask; 
+
+  always @(*) begin 
+    key_mask = 9'b0; 
+    case (scan_code) 
+      8'h16: key_mask[0] = 1'b1;
+      8'h1E: key_mask[1] = 1'b1; 
+      8'h26: key_mask[2] = 1'b1; 
+      8'h24: key_mask[3] = 1'b1; 
+      8'h2E: key_mask[4] = 1'b1; 
+      8'h36: key_mask[5] = 1'b1; 
+      8'h3D: key_mask[6] = 1'b1; 
+      8'h3E: key_mask[7] = 1'b1;
+      8'h46: key_mask[8] = 1'b1; 
+      default: key_mask = 9'b0; 
+    endcase 
+  end 
+
+  always @(posedge CLOCK_50) begin 
+    if (!KEY[0]) begin
+      keyboard_sw <= 9'b0; 
+      keys_held <= 9'b0; 
+      release_pending <= 1'b0; 
+    end else if (scan_valid) begin 
+      if (scan_code == 8'hF0) begin 
+        release_pending <= 1'b1; 
+      end else begin 
+        if (release_pending) begin
+          keys_held <= keys_held & ~key_mask; 
+        end else begin 
+          keyboard_sw <= keyboard_sw ^ (key_mask & ~keys_held); 
+          keys_held <= keys_held | key_mask; 
+        end 
+        release_pending <= 1'b0; 
+      end 
+    end 
+  end
+
   photobooth #(
       .RESOLUTION(RESOLUTION),
       .bits_per_pixel(bits_per_pixel)
@@ -64,16 +125,16 @@ module photobooth_top #(
       .resetn                 (KEY[0]),
       .clock                  (CLOCK_50),
       .uart                   (GPIO_0[0]),
-      .enable_invert          (SW[0]),
-      .enable_grayscale       (SW[1]),
-      .enable_blue_filter     (SW[2]),
-      .enable_green_filter    (SW[3]),
-      .enable_red_filter      (SW[4]),
-      .enable_sharpen         (SW[5]),
-      .enable_blur            (SW[6]),
-      .enable_edge            (SW[7]),
-      .enable_blue_only_filter(SW[8]),
-      .vga_toggle             (SW[9]),
+      .enable_invert          (keyboard_sw[0]),
+      .enable_grayscale       (keyboard_sw[1]),
+      .enable_blue_filter     (keyboard_sw[2]),
+      .enable_green_filter    (keyboard_sw[3]),
+      .enable_red_filter      (keyboard_sw[4]),
+      .enable_sharpen         (keyboard_sw[5]),
+      .enable_blur            (keyboard_sw[6]),
+      .enable_edge            (keyboard_sw[7]),
+      .enable_blue_only_filter(keyboard_sw[8]),
+      .vga_toggle             (keyboard_sw[9]),
       .mem_address            (mem_address),
       .mem_writedata          (mem_writedata),
       .mem_write              (mem_write),

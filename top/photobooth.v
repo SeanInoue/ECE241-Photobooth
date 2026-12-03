@@ -17,6 +17,8 @@ module photobooth #(
     input wire enable_sharpen,
     input wire enable_edge,
     input wire enable_blur,
+    input wire enable_blue_only_filter,
+    input wire vga_toggle,
 
     output wire [24:0] mem_address,
     output wire [15:0] mem_writedata,
@@ -39,13 +41,13 @@ module photobooth #(
   localparam COLS = (RESOLUTION == "640x480") ? 640 : ((RESOLUTION == "320x240") ? 320 : 160);
   localparam ROWS = (RESOLUTION == "640x480") ? 480 : ((RESOLUTION == "320x240") ? 240 : 120);
 
-  wire [bits_per_pixel-1:0] uart_rgb, RGB_sharpened, RGB_inverted, RGB_grayscaled, RGB_filtered, RGB_grayscaled_buffer;
+  wire [bits_per_pixel-1:0] uart_rgb, RGB_sharpened, RGB_inverted, RGB_grayscaled, RGB_filtered, RGB_blue_filtered;
   wire [              17:0] RGB_blurred;
   wire [              20:0] RGB_edged;
   wire [bits_per_pixel-1:0] sdram_rgb = mem_readdata;
   wire [nX-1:0] uart_x, display_x, vga_x;
   wire [nY-1:0] uart_y, display_y, vga_y;
-  wire uart_pixel_valid, display_write, vga_write_real;
+  wire uart_pixel_valid, display_write, vga_write_real, vga_write_real_toggled;
   wire [4:0] frame_effects;
 
   wire [bits_per_pixel-1:0] window_0_0;
@@ -102,12 +104,6 @@ module photobooth #(
       .display_write(display_write)
   );
 
-  grayscaler u_grayscaler_buffer (
-      .enable_grayscale(enable_grayscale),
-      .RGB             (sdram_rgb),
-      .RGB_grayscaled  (RGB_grayscaled_buffer)
-  );
-
   line_buffer #(
       .RESOLUTION(RESOLUTION),
       .bits_per_pixel(bits_per_pixel),
@@ -118,7 +114,7 @@ module photobooth #(
   ) u_line_buffer (
       .clock         (clock),
       .resetn        (resetn),
-      .sdram_rgb     (RGB_grayscaled_buffer),
+      .sdram_rgb     (sdram_rgb),
       .display_x     (display_x),
       .display_y     (display_y),
       .display_write (display_write),
@@ -194,14 +190,22 @@ module photobooth #(
       .RGB_filtered       (RGB_filtered)
   );
 
+  blue_filter u_blue_filter (
+      .enable_blue_only_filter(enable_blue_only_filter),
+      .RGB                    (RGB_filtered),
+      .RGB_blue_filtered      (RGB_blue_filtered)
+  );
+
   // vga
+  assign vga_write_real_toggled = vga_write_real & vga_toggle;
+
   vga_adapter u_vga_adapter (
       .resetn     (resetn),
       .clock      (clock),
-      .color      (RGB_filtered),
+      .color      (RGB_blue_filtered),
       .x          (vga_x),
       .y          (vga_y),
-      .write      (vga_write_real),
+      .write      (vga_write_real_toggled),
       .VGA_R      (VGA_R),
       .VGA_G      (VGA_G),
       .VGA_B      (VGA_B),

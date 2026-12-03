@@ -4,5 +4,4 @@ ECE241 final project using UART to transmit laptop webcam to a De1-SOC board con
 
 # Todo
 
-* Connect UART
-* check baud rate in uart
+* keyboard

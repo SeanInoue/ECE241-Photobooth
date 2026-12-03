@@ -83,24 +83,25 @@ module photobooth_top #(
   reg [9:0] key_mask; 
 
   always @(*) begin 
+    key_mask = 10'b0; 
     case (scan_code) 
-      8'h16: key_mask[0] = 10'b0000000001;
-      8'h1E: key_mask[1] = 10'b0000000010; 
-      8'h26: key_mask[2] = 10'b0000000100; 
-      8'h24: key_mask[3] = 10'b0000001000; 
-      8'h2E: key_mask[4] = 10'b0000010000; 
-      8'h36: key_mask[5] = 10'b0000100000; 
-      8'h3D: key_mask[6] = 10'b0001000000; 
-      8'h3E: key_mask[7] = 10'b0010000000; 
-      8'h46: key_mask[8] = 10'b0100000000; 
-      8'h45: key_mask[0] = 10'b1000000000; 
+      8'h16: key_mask = 10'b0000000001;
+      8'h1E: key_mask = 10'b0000000010;
+      8'h26: key_mask = 10'b0000000100;
+      8'h25: key_mask = 10'b0000001000;
+      8'h2E: key_mask = 10'b0000010000;
+      8'h36: key_mask = 10'b0000100000;
+      8'h3D: key_mask = 10'b0001000000;
+      8'h3E: key_mask = 10'b0010000000;
+      8'h46: key_mask = 10'b0100000000;
+      8'h45: key_mask = 10'b1000000000; 
       default: key_mask = 10'b0; 
     endcase 
   end 
 
   always @(posedge CLOCK_50) begin 
     if (!KEY[0]) begin
-      keyboard_sw <= 10'b0; 
+      keyboard_sw <= 10'b1000000000; // Enable VGA updates after reset.
       keys_held <= 10'b0; 
       release_pending <= 1'b0; 
     end else if (scan_valid) begin 
